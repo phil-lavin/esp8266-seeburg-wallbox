@@ -110,7 +110,7 @@ kicad-cli sch export pdf -o schematic.pdf wallbox-wifi-controller.kicad_sch
 | `wallbox-wifi-controller.kicad_sch` | Schematic |
 | `wallbox-wifi-controller.kicad_pcb` | PCB layout |
 | `wallbox-wifi-controller.kicad_dru` | Custom design rules |
-| `Drawings.pretty/`, `fp-lib-table` | Footprint library for the wallbox drawing on the back of the board |
+| `Drawings.pretty/`, `fp-lib-table` | Footprint library holding the wallbox drawing on the front of the board |
 | `schematic.pdf` | PDF of the schematic |
 | `gerbers/` | Gerber and drill files |
 | `images/` | The renders and photo above |
