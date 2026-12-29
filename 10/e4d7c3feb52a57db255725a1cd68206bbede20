@@ -1,0 +1,32 @@
+enclosure/README.md
+  s_24fdcff67edaaa::t_c9cdef8ccfa8c6 1-13
+pcb/README.md
+  s_24fdcff67edaaa::t_8ad87f05d86ed7 1-116
+server/README.md
+  s_24fdcff67edaaa::t_63fd2eb5a59db0 1-139
+README.md
+  s_24fdcff67edaaa::t_a1351483036ad0 1-12,15-17,19-32,35-48,53,56,60-87
+  s_24fdcff67edaaa::t_cb62d0f0fc1922 13-14
+  s_24fdcff67edaaa::t_2b12b51f594dfc 33-34
+  s_24fdcff67edaaa::t_48a694aca7c3a8 49-52,54-55,57-59
+  s_24fdcff67edaaa::t_7c3c020825f4ca 18
+firmware/README.md
+  s_24fdcff67edaaa::t_f446fe8d36c00b 1-136
+  s_24fdcff67edaaa::t_5e1d94e2029785 137-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "10e4d7c3feb52a57db255725a1cd68206bbede20",
+  "prompts": {},
+  "sessions": {
+    "s_24fdcff67edaaa": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d916f5c03ffegZGfjWgE1YT09n",
+        "model": "eu.anthropic.claude-opus-5-5"
+      },
+      "human_author": "Phil Lavin <phil@lavin.me.uk>"
+    }
+  }
+}
