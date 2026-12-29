@@ -1,0 +1,14 @@
+README.md
+  h_e7808e1313d32a 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d0807b0d1df675975184208e2a20ec65e4c99090",
+  "prompts": {},
+  "humans": {
+    "h_e7808e1313d32a": {
+      "author": "Phil Lavin <phil@lavin.me.uk>"
+    }
+  }
+}
