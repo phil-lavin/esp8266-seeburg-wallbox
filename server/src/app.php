@@ -31,8 +31,8 @@ try {
 // Shared key the wallbox signs its commands with
 $keyFile = __DIR__ . "/../config/hmac.key";
 $key = is_readable($keyFile) ? trim(file_get_contents($keyFile)) : "";
-if ($key === "") {
-    $logger->error("No HMAC key in {$keyFile}");
+if ($key === "" || $key === "changeme") {
+    $logger->error("No HMAC key in {$keyFile}. Make one with: openssl rand -hex 32 > config/hmac.key");
     exit(1);
 }
 

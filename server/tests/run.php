@@ -268,15 +268,19 @@ function exchange($conn, string $line): string
     return $reply;
 }
 
-test("server refuses to start without a key", function () {
-    $server = startServer(null);
-    for ($i = 0; $i < 100 && proc_get_status($server["proc"])["running"]; $i++) {
-        usleep(50000);
+test("server refuses to start without a real key", function () {
+    // No key file, an empty one, and the placeholder from config/hmac.key.example
+    foreach ([null, "", trim(file_get_contents(__DIR__ . "/../config/hmac.key.example"))] as $key) {
+        $what = $key === null ? "no key file" : "key " . var_export($key, true);
+        $server = startServer($key);
+        for ($i = 0; $i < 100 && proc_get_status($server["proc"])["running"]; $i++) {
+            usleep(50000);
+        }
+        $status = proc_get_status($server["proc"]);
+        $log = stopServer($server);
+        check(!$status["running"] && $status["exitcode"] === 1, "{$what}: exits with status 1");
+        check(str_contains($log, "No HMAC key"), "{$what}: logs why");
     }
-    $status = proc_get_status($server["proc"]);
-    $log = stopServer($server);
-    check(!$status["running"] && $status["exitcode"] === 1, "exits with status 1");
-    check(str_contains($log, "No HMAC key"), "logs why");
 });
 
 test("server: signed commands accepted, others rejected", function () use ($key) {

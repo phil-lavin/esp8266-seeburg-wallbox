@@ -44,15 +44,15 @@ HMAC-SHA256 using a key shared between the server and the wallbox:
   the wrong key, or replayed from another connection is logged and answered with
   `ERROR: Bad signature`.
 
-The key is a line of text in `config/hmac.key` (git-ignored). It must match `jukebox_key` in the
-firmware's `secrets.ini`. To make one:
+The key is a line of text in `config/hmac.key`. That file is git-ignored; `config/hmac.key.example`
+shows the format. The key must match `jukebox_key` in the firmware's `secrets.ini`. To make one:
 
 ```sh
 openssl rand -hex 32 > config/hmac.key
 chmod 600 config/hmac.key
 ```
 
-The server won't start without it. The commands aren't encrypted, since a track number isn't
+The server won't start without a key, or with the example's placeholder, `changeme`. The commands aren't encrypted, since a track number isn't
 secret, just authenticated.
 
 Plain `nc` can't send commands any more. To send one by hand, signed the same way the wallbox does:
@@ -182,6 +182,7 @@ orange and green, alternate from strip to strip.
 | `config/tracklist.json` | The track list the server uses |
 | `config/tracklist-orig.json` | The sorted track list from the playlist, before numbering |
 | `config/hmac.key` | The shared key (not committed; see [Authentication](#authentication)) |
+| `config/hmac.key.example` | The format of `config/hmac.key`, with a placeholder that the server rejects |
 | `in/` | The title strip templates |
 | `out/` | The title strip images for the current track list |
 | `labels/labels.pdf` | The title strips, ready to print |
