@@ -85,3 +85,7 @@ Each folder has its own README with the details.
   original 2013 Raspberry Pi decoder, whose decoding maths this firmware keeps.
 - [The 2013 blog post](https://phil.lavin.me.uk/2013/11/raspberry-pi-project-a-1960s-wallbox-interfaced-with-sonos):
   the wallbox, the power supply, the first interface circuit and the track cards.
+
+## Licence
+
+Released into the public domain under [the Unlicense](LICENSE). Do whatever you like with it.

@@ -1,6 +1,6 @@
 # Interface board
 
-KiCad 9 project for the board that goes inside the wallbox. It runs from the wallbox's 25 V AC
+KiCad 9 project for the board (v4) that goes inside the wallbox. It runs from the wallbox's 25 V AC
 supply, isolates the wallbox's pulse signal with an opto-coupler, and carries the ESP-07 (ESP8266)
 module and a small OLED. The board is 55 x 44 mm, two layers.
 
@@ -89,18 +89,6 @@ kicad-cli pcb export gerbers --board-plot-params -o gerbers/ wallbox-wifi-contro
 kicad-cli pcb export drill --format excellon --excellon-separate-th -o gerbers/ wallbox-wifi-controller.kicad_pcb
 kicad-cli sch export pdf -o schematic.pdf wallbox-wifi-controller.kicad_sch
 ```
-
-## Revisions
-
-This is **v4**. The board currently in the wallbox is v3. The v4 changes are:
-
-- **Half-wave rectifier (D1) with board GND tied to N (NT1),** in place of v3's bridge rectifier.
-  With a bridge, board GND isn't at chassis potential, so anything at GND touching the earthed case
-  (such as the antenna connector) can short the supply through the bridge and blow the fuse.
-- **C5 is 1 uF.**
-- **C7 is 47 uF.**
-- **R8 added,** a pull-up on GPIO2, which the ESP8266 needs HIGH to boot from flash.
-- **D3 is an SMBJ58CA** on an SMB footprint.
 
 ## Files
 
