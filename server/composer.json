@@ -1,0 +1,19 @@
+{
+    "name": "phil/jukebox-api",
+    "description": "API to play songs on Sonos (from Spotify) with simple TCP API",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Phil\\JukeboxApi\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Phil Lavin"
+        }
+    ],
+    "require": {
+        "duncan3dc/sonos": "*",
+        "monolog/monolog": "^2.11"
+    }
+}

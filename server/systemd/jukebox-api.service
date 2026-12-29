@@ -1,0 +1,14 @@
+[Unit]
+Description=Jukebox API TCP Server
+After=network.target
+
+[Service]
+Type=simple
+User=jukebox
+WorkingDirectory=/home/jukebox/jukebox-api
+ExecStart=/usr/bin/php /home/jukebox/jukebox-api/src/app.php
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

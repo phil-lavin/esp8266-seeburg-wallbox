@@ -1,0 +1,8 @@
+vendor/
+logs/
+# The saved Spotify page includes a session token
+config/playlist.json
+# Arial Bold is not redistributable; supply your own
+fonts/
+labels/*
+!labels/labels.pdf
