@@ -1,0 +1,20 @@
+LICENSE
+  h_e7808e1313d32a 1-24
+README.md
+  h_e7808e1313d32a 88-91
+enclosure/README.md
+  h_e7808e1313d32a 5-6,12
+pcb/README.md
+  h_e7808e1313d32a 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7fc285c2c92744a5b43d35dbdd86075120b5daa7",
+  "prompts": {},
+  "humans": {
+    "h_e7808e1313d32a": {
+      "author": "Phil Lavin <phil@lavin.me.uk>"
+    }
+  }
+}
