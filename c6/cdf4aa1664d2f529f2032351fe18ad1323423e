@@ -1,0 +1,20 @@
+server/README.md
+  h_e7808e1313d32a 47-48,55,185
+server/config/hmac.key.example
+  h_e7808e1313d32a 1
+server/src/app.php
+  h_e7808e1313d32a 34-35
+server/tests/run.php
+  h_e7808e1313d32a 271-282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c6cdf4aa1664d2f529f2032351fe18ad1323423e",
+  "prompts": {},
+  "humans": {
+    "h_e7808e1313d32a": {
+      "author": "Phil Lavin <phil@lavin.me.uk>"
+    }
+  }
+}
