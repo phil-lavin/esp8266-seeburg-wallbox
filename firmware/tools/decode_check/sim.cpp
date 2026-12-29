@@ -281,7 +281,7 @@ static const Scenario scenarios[] = {
 #endif
     int notes = 0, edges = 0; bool shortLines = true;
     for (auto& l : debugLines) {
-      if (l.size() > 520) shortLines = false;
+      if (l.size() > 440) shortLines = false;
       if (l.find(" notes ") != std::string::npos && l.find("end(b=") != std::string::npos) notes++;
       for (size_t p = l.find(' '); p != std::string::npos; p = l.find(' ', p + 1))
         if (p + 1 < l.size() && isdigit((unsigned char)l[p + 1])) edges++;
@@ -289,7 +289,7 @@ static const Scenario scenarios[] = {
     size_t expectedEdges = wave.size();
     check(notes == 2, "expected 2 debug reports, got " + std::to_string(notes));
     check((size_t)edges == expectedEdges, "debug listed " + std::to_string(edges) + " edges, " + std::to_string(expectedEdges) + " happened");
-    check(shortLines, "a debug line is over 520 characters (one TCP segment is 536 bytes)");
+    check(shortLines, "a debug line is over 440 characters (one 536-byte TCP segment, less the 65-character signature)");
   }},
   // As captured from J6 on 2026-12-29: the last pulse before the gap is held closed for 1420ms,
   // then the contact opens for a 325ms gap. Applied to every selection, in case others do it too.

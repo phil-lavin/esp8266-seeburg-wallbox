@@ -7,6 +7,7 @@ require_once __DIR__ . "/../vendor/autoload.php";
 
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
+use Phil\JukeboxApi\CommandAuth;
 use Phil\JukeboxApi\SonosGroup;
 
 // Set up logger
@@ -27,6 +28,14 @@ try {
     exit(1);
 }
 
+// Shared key the wallbox signs its commands with
+$keyFile = __DIR__ . "/../config/hmac.key";
+$key = is_readable($keyFile) ? trim(file_get_contents($keyFile)) : "";
+if ($key === "") {
+    $logger->error("No HMAC key in {$keyFile}");
+    exit(1);
+}
+
 // Set up Sonos
 try {
     $group = new SonosGroup($speaker, $logger);
@@ -36,16 +45,24 @@ try {
 }
 
 // Start TCP server
-$server = stream_socket_server("tcp://0.0.0.0:8080", $errno, $errstr);
+$port = getenv("JUKEBOX_PORT") ?: 8080; // Overridable so the tests can run alongside the real server
+$server = stream_socket_server("tcp://0.0.0.0:{$port}", $errno, $errstr);
 
 if (!$server) {
     $logger->error("Could not start server: {$errstr} ({$errno})");
     exit(1);
 }
 
-$logger->info("Server listening on port 8080");
+$logger->info("Server listening on port {$port}");
 
 $clients = [];
+$nonces = []; // The nonce sent to each open connection, by stream ID
+
+$close = function ($conn) use (&$clients, &$nonces) {
+    unset($nonces[(int)$conn]);
+    fclose($conn);
+    $clients = array_values(array_filter($clients, fn($c) => $c !== $conn));
+};
 
 while (true) {
     $read = array_merge([$server], $clients);
@@ -64,6 +81,11 @@ while (true) {
             stream_set_blocking($conn, false);
             $clients[] = $conn;
             $logger->info("New connection from " . stream_socket_get_name($conn, true));
+
+            // Each connection gets a single-use nonce to sign its command with, so a recorded
+            // command can't be replayed
+            $nonces[(int)$conn] = CommandAuth::newNonce();
+            fwrite($conn, "nonce:{$nonces[(int)$conn]}\n");
         }
         unset($read[array_search($server, $read)]);
     }
@@ -73,8 +95,7 @@ while (true) {
         $line = fgets($conn);
 
         if ($line === false || $line === "") {
-            fclose($conn);
-            $clients = array_values(array_filter($clients, fn($c) => $c !== $conn));
+            $close($conn);
             $logger->info("Connection closed");
             continue;
         }
@@ -84,6 +105,15 @@ while (true) {
         if ($line === "") {
             continue;
         }
+
+        $command = CommandAuth::verify($key, $nonces[(int)$conn] ?? "", $line);
+        if ($command === null) {
+            $logger->error("Rejected unsigned or badly signed command: {$line}");
+            fwrite($conn, "ERROR: Bad signature\n");
+            $close($conn);
+            continue;
+        }
+        $line = $command;
 
         $logger->info("Received command: {$line}");
 
@@ -98,8 +128,7 @@ while (true) {
                 fwrite($conn, "ERROR: " . $e->getMessage() . "\n");
             }
 
-            fclose($conn);
-            $clients = array_values(array_filter($clients, fn($c) => $c !== $conn));
+            $close($conn);
 
             if (isset($spotifyId)) {
                 try {
@@ -111,8 +140,7 @@ while (true) {
             }
         } else {
             fwrite($conn, "ERROR: Unknown command\n");
-            fclose($conn);
-            $clients = array_values(array_filter($clients, fn($c) => $c !== $conn));
+            $close($conn);
         }
     }
 }

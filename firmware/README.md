@@ -14,7 +14,7 @@ Built with [PlatformIO](https://platformio.org) and the Arduino framework.
 3. **During a selection** it shows the running pulse counts as `X | Y` (before and after the gap),
    starting from `0 | 0`.
 4. **When the selection ends** it shows the decoded selection, e.g. `B7`, and sends `play:B7` to
-   the jukebox server.
+   the jukebox server, signed with a key shared with the server.
 
 It also accepts firmware updates over WiFi (ArduinoOTA, password protected), so the wallbox doesn't
 need opening to update it.
@@ -57,6 +57,8 @@ The letter and number maths are the same as the
    | `ota_password` | Password for updates over WiFi. |
    | `board_host` | The board's IP address, for updates over WiFi and `make ping`. Give the board a fixed address (a DHCP reservation) so this doesn't change. |
    | `jukebox_host` | The address of the jukebox server. Also used by `make logs` and `make restart-server`, which connect to it over ssh. |
+   | `jukebox_key` | The key the board signs its commands with. It must match the server's `config/hmac.key` (see [the server's README](../server#authentication)). Make one with `openssl rand -hex 32`. |
+   | `jukebox_key` | The key the board signs its commands with. It must match the server's `config/hmac.key` (see [the server's README](../server#authentication)). Make one with `openssl rand -hex 32`. |
 
 The build fails with `No section: 'secrets'` if `secrets.ini` is missing.
 
@@ -130,7 +132,7 @@ which is harmless). The recordings in `captures.h` came from these reports.
 |---|---|
 | `src/main.cpp` | The interrupt, the pulse decoder and the main state machine |
 | `src/wifi.cpp` | WPA2-Enterprise WiFi, signal strength and over-the-air updates |
-| `src/api.cpp` | Sends selections (and diagnostics) to the jukebox server: one TCP connection to port 8080 per line, 2 s timeout |
+| `src/api.cpp` | Sends selections (and diagnostics) to the jukebox server: one TCP connection to port 8080 per line, signed with HMAC-SHA256 over the nonce the server sends first, 5 s timeout |
 | `src/oled.cpp` | The 0.42" 72 x 40 OLED (SSD1306-compatible, I2C on GPIO4 SDA and GPIO5 SCL) |
 | `platformio.ini` | Build settings. `esp07` flashes over serial, `esp07_ota` over WiFi. Uses the 1 MB flash layout with no file system, which leaves room for updates over WiFi. |
 | `secrets.example.ini` | Template for `secrets.ini` |

@@ -6,3 +6,4 @@ config/playlist.json
 fonts/
 labels/*
 !labels/labels.pdf
+config/hmac.key

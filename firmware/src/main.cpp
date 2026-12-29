@@ -113,7 +113,7 @@ void dbgEdge(uint32_t time, int level) {
   dbgLast = time;
 }
 
-// Lines of up to ~480 characters, so each fits in one 536-byte TCP segment. Times are ms from the first edge.
+// Lines of up to ~400 characters, so each fits in one 536-byte TCP segment with its signature. Times are ms from the first edge.
 void dbgFlush() {
   static char line[520];
   int part = 0;
@@ -125,7 +125,7 @@ void dbgFlush() {
 
   while (i < dbgCount) {
     int len = snprintf(line, sizeof(line), "debug:%d edges", part++);
-    while (i < dbgCount && len < 480) {
+    while (i < dbgCount && len < 400) {
       len += snprintf(line + len, sizeof(line) - len, " %lu%c", (unsigned long)dbgTime[i], dbgLevel[i] ? 'H' : 'L');
       i++;
     }

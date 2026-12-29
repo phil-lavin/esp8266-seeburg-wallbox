@@ -14,11 +14,13 @@ class TrackList
             throw new \RuntimeException("Could not read file: {$file}");
         }
 
-        $this->tracks = json_decode($contents, true);
+        $tracks = json_decode($contents, true);
 
-        if ($this->tracks === null) {
+        if (!is_array($tracks)) {
             throw new \RuntimeException("Invalid JSON in file: {$file}");
         }
+
+        $this->tracks = $tracks;
     }
 
     public function getSpotifyId(string $trackNumber): string

@@ -37,8 +37,9 @@ outside the wallbox apart from the 25 V AC transformer that powers the wallbox i
 2. **The interface board** ([`pcb/`](pcb)) is powered from the same 25 V AC. An opto-isolator turns
    each pulse into a LOW on an ESP-07 (ESP8266) GPIO pin.
 3. **The firmware** ([`firmware/`](firmware)) times the pulses, decodes the selection, shows it on a
-   small OLED and sends `play:B7` over WiFi to the jukebox server. It updates over WiFi too, so the
-   wallbox doesn't have to be opened again.
+   small OLED and sends `play:B7` over WiFi to the jukebox server, signed with a shared key so
+   nothing else on the network can trigger plays. It updates over WiFi too, so the wallbox doesn't
+   have to be opened again.
 4. **The jukebox server** ([`server/`](server)) is a small PHP program on any always-on machine on the
    same network as the Sonos speakers. It looks the selection up in the track list and tells the
    Sonos speaker to play that track from Spotify. The same folder has the scripts that make the
@@ -77,7 +78,8 @@ Each folder has its own README with the details.
    in the [parts list](pcb#parts-list). Read [the earthing note](pcb#earthing) first.
 2. **Set up the jukebox server** on a machine on the same network as the Sonos speakers, and make
    your track list. See [`server/`](server).
-3. **Flash the firmware.** Fill in your WiFi and server details in `firmware/secrets.ini`, flash it
+3. **Flash the firmware.** Fill in your WiFi and server details, and the same key as the server, in
+   `firmware/secrets.ini`, flash it
    once over a USB serial adapter, then over WiFi after that. See [`firmware/`](firmware).
 4. **Print the title strips** and put them in the wallbox.
 

@@ -8,12 +8,15 @@ or a home server. It finds the speakers itself, by multicast discovery.
 
 ## How it works
 
-`src/app.php` listens on TCP port **8080**. The wallbox's firmware connects and sends one line:
+`src/app.php` listens on TCP port **8080**. Each connection goes:
 
 ```
-play:B7
+server:  nonce:606b58b2a3a0b3870458982467b265c1
+wallbox: play:B7 3f2a...(64 hex characters)
+server:  OK: Playing track B7
 ```
 
+Every command is signed with a key shared with the wallbox (see [Authentication](#authentication)).
 The server replies `OK: Playing track B7` (or `ERROR: ...`) and closes the connection. It then looks
 B7 up in `config/tracklist.json` to get a Spotify track ID, and plays that track on the Sonos
 speaker named in `$speaker` at the top of `app.php` ("Living Room"). It uses the
@@ -26,8 +29,37 @@ Like a real jukebox, selections made while music is playing queue up after it. I
 - **Otherwise** (paused, stopped, or on another source such as TV, AirPlay or Spotify Connect), the
   queue is cleared, the speaker switches to the queue, and the track plays straight away.
 
-Anything else received is logged and answered with `ERROR: Unknown command`. That includes the
-firmware's `debug:` lines, which is how its diagnostics end up in the log.
+Any other correctly signed command is logged and answered with `ERROR: Unknown command`. That
+includes the firmware's `debug:` lines, which is how its diagnostics end up in the log.
+
+## Authentication
+
+So that nothing else on the network can make the wallbox play, every command is signed with
+HMAC-SHA256 using a key shared between the server and the wallbox:
+
+- When a connection opens, the server sends a random, single-use nonce: `nonce:<32 hex characters>`.
+- The client replies with `<command> <signature>`, the signature being the hex
+  HMAC-SHA256 of the nonce, a newline and the command.
+- The server checks the signature against that connection's nonce. Anything unsigned, signed with
+  the wrong key, or replayed from another connection is logged and answered with
+  `ERROR: Bad signature`.
+
+The key is a line of text in `config/hmac.key` (git-ignored). It must match `jukebox_key` in the
+firmware's `secrets.ini`. To make one:
+
+```sh
+openssl rand -hex 32 > config/hmac.key
+chmod 600 config/hmac.key
+```
+
+The server won't start without it. The commands aren't encrypted, since a track number isn't
+secret, just authenticated.
+
+Plain `nc` can't send commands any more. To send one by hand, signed the same way the wallbox does:
+
+```sh
+php scripts/send.php play:B7 [host]
+```
 
 Everything is logged to stdout, so under systemd it goes to the journal.
 
@@ -47,7 +79,8 @@ composer install
 php src/app.php
 ```
 
-Edit `$speaker` in `src/app.php` to the name of your Sonos room first.
+First, edit `$speaker` in `src/app.php` to the name of your Sonos room, and create the key as
+described in [Authentication](#authentication).
 
 To run it as a service, edit the user and paths in `systemd/jukebox-api.service`, then:
 
@@ -56,6 +89,19 @@ sudo cp systemd/jukebox-api.service /etc/systemd/system/
 sudo systemctl enable --now jukebox-api
 journalctl -u jukebox-api -f
 ```
+
+## Tests
+
+```sh
+php tests/run.php
+```
+
+The tests cover the signing (including a known answer from OpenSSL, and unsigned, tampered,
+wrong-key and replayed commands), the track list (including that `config/tracklist.json` has
+exactly A1 to K0), and the queueing rules in `SonosGroup.php` against a fake speaker. They also
+start a copy of the server on a random port, with a test key and a speaker that doesn't exist, and
+talk to it over TCP. Nothing plays, so they're safe to run on the live machine. They need the same
+PHP and `composer install` as the server.
 
 ## The track list
 
@@ -124,14 +170,18 @@ orange and green, alternate from strip to strip.
 | File | What it is |
 |---|---|
 | `src/app.php` | The TCP server |
+| `src/CommandAuth.php` | Signs and checks commands (HMAC-SHA256 with a per-connection nonce) |
 | `src/SonosGroup.php` | Plays a Spotify track on the Sonos speaker, queueing it if music is playing |
 | `src/TrackList.php` | Looks a selection up in the track list |
 | `src/convert-playlist.php` | Turns saved Spotify playlist data into a sorted track list |
 | `src/add-track-numbers.php` | Numbers a sorted track list A1 to K0 |
 | `src/cards.php` | Makes the title strip images and the matching track list |
 | `scripts/make_labels.sh` | Lays the title strips out as a printable PDF |
+| `scripts/send.php` | Sends a signed command to the server by hand |
+| `tests/run.php` | The tests |
 | `config/tracklist.json` | The track list the server uses |
 | `config/tracklist-orig.json` | The sorted track list from the playlist, before numbering |
+| `config/hmac.key` | The shared key (not committed; see [Authentication](#authentication)) |
 | `in/` | The title strip templates |
 | `out/` | The title strip images for the current track list |
 | `labels/labels.pdf` | The title strips, ready to print |

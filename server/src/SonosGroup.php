@@ -17,7 +17,8 @@ class SonosGroup
         $this->logger = $logger;
     }
 
-    private function getController()
+    // Protected so the tests can stand in a fake speaker
+    protected function getController()
     {
         try {
             $sonos = new Network();
