@@ -4,7 +4,9 @@ A 1960s Seeburg Wall-O-Matic 100 wallbox that plays music on Sonos. Press a key 
 **B7** and that track starts playing from Spotify on the Sonos speakers, the same as the wallbox
 would once have told the diner's jukebox to play record B7.
 
-![The interface board](pcb/images/pcb-3d.png)
+| The wallbox | The interface board that goes inside it |
+|---|---|
+| ![The Seeburg Wall-O-Matic 100](images/wallbox.jpg) | ![3D render of the interface board](pcb/images/pcb-3d.png) |
 
 ## History
 

@@ -13,6 +13,18 @@ module and a small OLED. The board is 55 x 44 mm, two layers.
 The top and bottom images are rendered from the Gerber files with
 [tracespace](https://github.com/tracespace/tracespace). The 3D view is KiCad's own render.
 
+### In the wallbox
+
+The board in its printed box, mounted inside the wallbox. The display is showing the board's IP
+address after connecting to WiFi (blurred here).
+
+![The board fitted in the wallbox](images/pcb-in-wallbox.jpg)
+
+A selection being made. The arm sweeps the contacts, the display counts the pulses, then shows the
+decoded selection, G3. Click the picture to watch the video (16 seconds).
+
+[![Video of a selection being decoded](video/selection.jpg)](video/selection.mp4)
+
 ## Earthing
 
 **Read this before connecting the board.** Board GND is tied directly to the wallbox's **N**
@@ -101,4 +113,5 @@ kicad-cli sch export pdf -o schematic.pdf wallbox-wifi-controller.kicad_sch
 | `Drawings.pretty/`, `fp-lib-table` | Footprint library for the wallbox drawing on the back of the board |
 | `schematic.pdf` | PDF of the schematic |
 | `gerbers/` | Gerber and drill files |
-| `images/` | The renders above |
+| `images/` | The renders and photo above |
+| `video/` | The video above, and its preview picture |
